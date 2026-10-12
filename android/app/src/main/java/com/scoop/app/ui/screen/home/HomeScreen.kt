@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.scoop.app.R
+import com.scoop.app.BuildConfig
 import com.scoop.app.ui.theme.Spacing
 import org.koin.androidx.compose.koinViewModel
 
@@ -118,6 +119,14 @@ fun HomeScreen(
                         label = { Text(stringResource(R.string.mode_media)) }, modifier = Modifier.padding(end = Spacing.sm))
                     FilterChip(selected = viewModel.imagesOnly, onClick = { viewModel.selectImagesOnly(true) },
                         label = { Text(stringResource(R.string.mode_images)) })
+                }
+                if (BuildConfig.IS_PLAY_BUILD && !viewModel.imagesOnly) {
+                    Text(
+                        stringResource(R.string.play_direct_media_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = Spacing.sm),
+                    )
                 }
             }
 

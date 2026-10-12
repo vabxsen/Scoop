@@ -1,6 +1,7 @@
 package com.scoop.app.core.media
 
 import android.content.Context
+import com.scoop.app.BuildConfig
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CompletableDeferred
@@ -23,7 +24,7 @@ class MediaEngineReadiness(private val context: Context) {
             try {
                 BundledYtDlp.install(context)
                 YoutubeDL.init(context)
-                FFmpeg.init(context)
+                if (!BuildConfig.IS_PLAY_BUILD) FFmpeg.init(context)
                 ready.complete(Unit)
             } catch (t: Throwable) {
                 // Extraction/download calls will surface a clear error once they await readiness.

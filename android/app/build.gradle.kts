@@ -23,12 +23,12 @@ require(requestedAbi == null || requestedAbi in supportedAbis) {
 
 android {
     namespace = "com.scoop.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.scoop.app"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = providers.gradleProperty("scoopVersionCode").orNull?.toInt() ?: 31
         versionName = providers.gradleProperty("scoopVersionName").orNull ?: "1.3.0"
 
@@ -80,10 +80,24 @@ android {
                     abiFilters += "arm64-v8a"
                 }
             }
+            buildConfigField("boolean", "IS_PLAY_BUILD", "false")
         }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            buildConfigField("boolean", "IS_PLAY_BUILD", "false")
+        }
+        create("playRelease") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "IS_PLAY_BUILD", "true")
+            // Play splits the bundle by ABI, so one upload can serve both supported ARM devices.
+            ndk {
+                abiFilters.clear()
+                abiFilters += requestedAbi?.let(::listOf) ?: listOf("arm64-v8a", "armeabi-v7a")
+                // Include any symbol tables supplied by native dependencies for Play crash reports.
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
         }
     }
 
@@ -112,6 +126,14 @@ android {
 
     lint {
         disable.addAll(listOf("MissingTranslation", "ExtraTranslation"))
+    }
+}
+
+// The Play listing uses a distinct ID because com.scoop.app is already claimed on
+// Google Play. Keep the GitHub release ID unchanged so existing installs can update.
+androidComponents {
+    onVariants(selector().withBuildType("playRelease")) { variant ->
+        variant.applicationId.set("app.scoop.com")
     }
 }
 
@@ -147,9 +169,13 @@ dependencies {
 
     implementation(libs.mmkv)
 
-    implementation(libs.bundles.youtubedlAndroid)
+    implementation(libs.youtubedl.android.library)
+    compileOnly(libs.youtubedl.android.ffmpeg)
+    debugRuntimeOnly(libs.youtubedl.android.ffmpeg)
+    releaseRuntimeOnly(libs.youtubedl.android.ffmpeg)
 
     testImplementation(libs.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.ext)
     androidTestImplementation("androidx.test:runner:1.5.0")
 }

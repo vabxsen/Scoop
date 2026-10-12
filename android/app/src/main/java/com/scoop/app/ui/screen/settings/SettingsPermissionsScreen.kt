@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.scoop.app.R
+import com.scoop.app.BuildConfig
 import com.scoop.app.ui.common.SettingHubRow
 import com.scoop.app.ui.common.SettingsScreenTitle
 import com.scoop.app.util.PermissionUtils
@@ -81,7 +82,7 @@ fun SettingsPermissionsScreen(onBack: () -> Unit) {
                     trailingContent = { Switch(checked = notificationsEnabled, onCheckedChange = null) },
                 )
             }
-            item {
+            if (!BuildConfig.IS_PLAY_BUILD) item {
                 SettingHubRow(
                     title = stringResource(R.string.permission_install_unknown_apps_title),
                     subtitle = stringResource(R.string.permission_install_unknown_apps_subtitle),

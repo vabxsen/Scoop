@@ -1,6 +1,8 @@
 package com.scoop.app.ui.screen.home
 
 import android.util.Log
+import com.scoop.app.BuildConfig
+import com.scoop.app.core.media.DirectMediaPolicy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -188,7 +190,7 @@ class HomeViewModel(
             try {
                 imageDiscovery.directImage(target)?.let { showImages(it); return@launch }
             } catch (e: CancellationException) { throw e } catch (_: Exception) { }
-            if (isPlaylistUrl(target)) {
+            if (!BuildConfig.IS_PLAY_BUILD && isPlaylistUrl(target)) {
                 extractor
                     .getPlaylist(target)
                     .onSuccess { info ->
@@ -212,7 +214,7 @@ class HomeViewModel(
                 extractor
                     .analyze(target)
                     .onSuccess { info ->
-                        selectedKind = DownloadKind.VIDEO
+                        selectedKind = if (BuildConfig.IS_PLAY_BUILD) DirectMediaPolicy.kindFor(target) ?: DownloadKind.VIDEO else DownloadKind.VIDEO
                         applyDefaultVideoQuality()
                         embedSubtitles = false
                         embedThumbnail = false
@@ -231,7 +233,8 @@ class HomeViewModel(
                         Log.e(TAG, "analyze failed for ${SecureUrl.redactedForLog(target)} (${it::class.java.simpleName})")
                         val detail = it.message?.lineSequence()?.lastOrNull { line -> line.isNotBlank() }?.take(600)
                         configureState = ConfigureUiState.Error(
-                            "Could not load video or audio. " + (detail ?: "Please try again.") +
+                            if (BuildConfig.IS_PLAY_BUILD) detail ?: "Use a direct HTTPS media file link."
+                            else "Could not load video or audio. " + (detail ?: "Please try again.") +
                                 "\nTo download pictures instead, select Images on the home screen.",
                         )
                     }
@@ -265,6 +268,7 @@ class HomeViewModel(
     }
 
     fun selectKind(kind: DownloadKind) {
+        if (BuildConfig.IS_PLAY_BUILD) return
         selectedKind = kind
         if (kind == DownloadKind.VIDEO) applyDefaultVideoQuality() else {
             formatMode = FormatMode.HIGHEST
@@ -319,6 +323,17 @@ class HomeViewModel(
     /** Enqueues the current selection. Returns false if there's nothing loaded yet to download. */
     fun confirmDownload(): Boolean {
         val info = (configureState as? ConfigureUiState.Loaded)?.info ?: return false
+        if (BuildConfig.IS_PLAY_BUILD) {
+            val kind = DirectMediaPolicy.kindFor(info.sourceUrl) ?: return false
+            val task = downloadManager.enqueue(
+                request = DownloadRequest(url = info.sourceUrl, kind = kind),
+                title = info.title,
+                thumbnailUrl = null,
+            )
+            activeDownloadTaskId = task.id
+            url = ""
+            return true
+        }
         val audioContainer =
             if (selectedKind == DownloadKind.AUDIO_ONLY) {
                 DefaultAudioFormat.entries
@@ -353,6 +368,7 @@ class HomeViewModel(
      * the playlist into N ordinary enqueue() calls rather than reusing the single-task progress
      * view. Always Auto quality: playlist entries carry no per-video format list. */
     fun confirmPlaylistDownload(): Boolean {
+        if (BuildConfig.IS_PLAY_BUILD) return false
         val info = (configureState as? ConfigureUiState.PlaylistLoaded)?.info ?: return false
         val audioContainer =
             if (selectedKind == DownloadKind.AUDIO_ONLY) {

@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.scoop.app.R
+import com.scoop.app.BuildConfig
 import com.scoop.app.core.update.UpdateCheckState
 import com.scoop.app.ui.common.SettingHubRow
 import com.scoop.app.ui.common.SettingsScreenTitle
@@ -87,6 +88,7 @@ fun SettingsHubScreen(
     val updateState = viewModel.updateState
 
     LaunchedEffect(updateState) {
+        if (BuildConfig.IS_PLAY_BUILD) return@LaunchedEffect
         when (val state = updateState) {
             is UpdateCheckState.UpToDate -> {
                 snackbarHostState.showSnackbar(context.getString(R.string.update_up_to_date))
@@ -123,7 +125,7 @@ fun SettingsHubScreen(
                 // list's own bounds (rather than just adding contentPadding, which only reserves
                 // trailing scroll space and leaves the last row exactly where it was) keeps the
                 // last row (About) from ending up underneath it.
-                modifier = Modifier.padding(bottom = 96.dp),
+                modifier = Modifier.padding(bottom = if (BuildConfig.IS_PLAY_BUILD) 0.dp else 96.dp),
                 contentPadding = PaddingValues(bottom = Spacing.md),
             ) {
                 item {
@@ -158,7 +160,7 @@ fun SettingsHubScreen(
                         onClick = onOpenImages,
                     )
                 }
-                item {
+                if (!BuildConfig.IS_PLAY_BUILD) item {
                     SettingHubRow(
                         title = stringResource(R.string.settings_video_audio_title),
                         subtitle = stringResource(R.string.settings_video_audio_hub_subtitle),
@@ -196,7 +198,7 @@ fun SettingsHubScreen(
             val downloadProgress = (updateState as? UpdateCheckState.Downloading)?.progress ?: 0f
             val animatedProgress by animateFloatAsState(targetValue = downloadProgress, label = "update-progress")
 
-            ExtendedFloatingActionButton(
+            if (!BuildConfig.IS_PLAY_BUILD) ExtendedFloatingActionButton(
                 onClick = viewModel::checkForUpdate,
                 modifier =
                     Modifier.align(Alignment.BottomEnd)

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_notifications_subtitle">Show progress and completion notifications for downloads</string>
+</resources>

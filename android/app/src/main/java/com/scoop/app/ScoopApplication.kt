@@ -39,7 +39,7 @@ class ScoopApplication : Application(), KoinComponent {
         createNotificationChannel()
 
         mediaEngineReadiness.startInitializing(applicationScope)
-        updateChecker.clearStaleDownload()
+        if (!BuildConfig.IS_PLAY_BUILD) updateChecker.clearStaleDownload()
     }
 
     private fun createNotificationChannel() {

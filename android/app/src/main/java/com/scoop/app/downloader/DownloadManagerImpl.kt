@@ -22,6 +22,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.scoop.app.R
+import com.scoop.app.BuildConfig
 import com.scoop.app.core.database.DownloadHistoryDao
 import com.scoop.app.core.database.objects.DownloadedItem
 import com.scoop.app.core.model.AudioQuality
@@ -75,6 +76,7 @@ class DownloadManagerImpl(
     private val downloadHistoryDao: DownloadHistoryDao,
     private val mediaEngineReadiness: MediaEngineReadiness,
     private val imageDownloader: ImageDownloader,
+    private val directMediaDownloader: DirectMediaDownloader,
     private val queueStore: DownloadQueueStore,
 ) : DownloadManager {
 
@@ -317,6 +319,10 @@ class DownloadManagerImpl(
             runImageTask(task)
             return
         }
+        if (BuildConfig.IS_PLAY_BUILD) {
+            runDirectMediaTask(task)
+            return
+        }
         tasks[task] = DownloadStatus.Analyzing
         val job = scope.launch {
             try {
@@ -391,6 +397,38 @@ class DownloadManagerImpl(
                 throw e
             } catch (e: Exception) {
                 handleFailure(task, e.message ?: "Image download failed", e)
+            } finally {
+                if (jobs[task.id] == coroutineContext[Job]) jobs.remove(task.id)
+                persistQueueNow()
+                dispatchNext()
+            }
+        }
+        dispatchNext()
+    }
+
+    private fun runDirectMediaTask(task: DownloadTask) {
+        tasks[task] = DownloadStatus.Downloading()
+        jobs[task.id] = scope.launch {
+            try {
+                val path = directMediaDownloader.download(task) { progress ->
+                    if (tasks[task] is DownloadStatus.Downloading) tasks[task] = DownloadStatus.Downloading(progress)
+                }
+                if (tasks[task] is DownloadStatus.Cancelled) return@launch
+                retryAttempts.remove(task.id)
+                if (task.request.saveToHistory) {
+                    downloadHistoryDao.upsert(DownloadedItem(
+                        id = task.id, sourceUrl = task.request.url, title = task.title,
+                        filePath = path, thumbnailUrl = null, kind = task.request.kind.name,
+                        createdAt = task.createdAt, playlistTitle = null,
+                    ))
+                }
+                persistQueueNow(queueSnapshot().filterNot { it.task.id == task.id })
+                tasks[task] = DownloadStatus.Completed(path)
+                notifyDownloadComplete(task, path)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handleFailure(task, e.message ?: "Media download failed", e)
             } finally {
                 if (jobs[task.id] == coroutineContext[Job]) jobs.remove(task.id)
                 persistQueueNow()

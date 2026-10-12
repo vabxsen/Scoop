@@ -233,6 +233,25 @@ private fun ConfigureForm(viewModel: HomeViewModel, onDismiss: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .animateContentSize(tween(Motion.STANDARD_MS)),
     ) {
+        if (com.scoop.app.BuildConfig.IS_PLAY_BUILD) {
+            Text(
+                stringResource(R.string.play_download_permission_hint, if (viewModel.selectedKind == DownloadKind.VIDEO) "video" else "audio"),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = Spacing.md),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f), shape = RoundedCornerShape(50)) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                Button(onClick = { viewModel.confirmDownload() }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(50)) {
+                    Text(stringResource(R.string.action_download))
+                }
+            }
+            return@Column
+        }
         SettingSectionLabel(stringResource(R.string.configure_download_type), modifier = Modifier.padding(horizontal = 0.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SegmentedButton(

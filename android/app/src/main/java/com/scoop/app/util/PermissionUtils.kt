@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import com.scoop.app.BuildConfig
 
 /** Status checks and system-settings deep links for the permissions Scoop actually uses.
  * Android never lets an app grant or revoke its own dangerous/special permissions directly -
@@ -15,7 +16,9 @@ object PermissionUtils {
     fun notificationsEnabled(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     fun canInstallUnknownApps(context: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.packageManager.canRequestPackageInstalls() else true
+        if (BuildConfig.IS_PLAY_BUILD) false
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.packageManager.canRequestPackageInstalls()
+        else true
 
     fun appNotificationSettingsIntent(context: Context): Intent =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

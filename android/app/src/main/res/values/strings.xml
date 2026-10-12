@@ -172,6 +172,8 @@
     <string name="update_error_generic">Couldn\'t check for updates. Try again later.</string>
     <string name="update_error_no_asset">The latest release doesn\'t have an APK attached.</string>
     <string name="mode_media">Video &amp; audio</string>
+    <string name="play_direct_media_hint">Use a direct HTTPS media file link. Streaming pages and playlists are not supported.</string>
+    <string name="play_download_permission_hint">Direct %1$s file. Download only media you own or have permission to save.</string>
     <string name="mode_images">Images</string>
     <string name="settings_image_location">Images</string>
     <string name="image_selection_count">%1$d of %2$d selected</string>

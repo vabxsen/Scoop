@@ -332,6 +332,7 @@ class SettingsViewModel(
     }
 
     fun checkForUpdate() {
+        if (com.scoop.app.BuildConfig.IS_PLAY_BUILD) return
         if (updateState is UpdateCheckState.Checking || updateState is UpdateCheckState.Downloading) return
         updateState = UpdateCheckState.Checking
         viewModelScope.launch {

@@ -4,6 +4,7 @@ import androidx.room.Room
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import com.scoop.app.core.database.AppDatabase
+import com.scoop.app.BuildConfig
 import com.scoop.app.core.media.MediaEngineReadiness
 import com.scoop.app.core.network.PublicHttpsNetworkInterceptor
 import com.scoop.app.core.network.PublicNetworkDns
@@ -14,6 +15,8 @@ import com.scoop.app.downloader.DownloadQueueStore
 import com.scoop.app.extractor.GalleryImageExtractor
 import com.scoop.app.extractor.ImageDiscovery
 import com.scoop.app.downloader.ImageDownloader
+import com.scoop.app.downloader.DirectMediaDownloader
+import com.scoop.app.extractor.DirectMediaExtractor
 import com.scoop.app.extractor.MediaExtractor
 import com.scoop.app.extractor.YtDlpMediaExtractor
 import com.scoop.app.extractor.forImages
@@ -46,8 +49,12 @@ val appModule = module {
     single { GalleryImageExtractor(androidContext(), get()) }
     single { ImageDiscovery(get(), get()) }
     single { ImageDownloader(androidContext(), get()) }
+    single { DirectMediaDownloader(androidContext(), get()) }
 
-    single<MediaExtractor> { YtDlpMediaExtractor(mediaEngineReadiness = get()) }
+    single<MediaExtractor> {
+        if (BuildConfig.IS_PLAY_BUILD) DirectMediaExtractor(get())
+        else YtDlpMediaExtractor(mediaEngineReadiness = get())
+    }
 
     single {
         Room.databaseBuilder(androidContext(), AppDatabase::class.java, AppDatabase.DATABASE_NAME)
@@ -64,6 +71,7 @@ val appModule = module {
             downloadHistoryDao = get(),
             mediaEngineReadiness = get(),
             imageDownloader = get(),
+            directMediaDownloader = get(),
             queueStore = get(),
         )
     }
