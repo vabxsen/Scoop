@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scoop.app.BuildConfig
 import com.scoop.app.R
 import com.scoop.app.core.database.DownloadHistoryDao
 import com.scoop.app.core.model.AccentPalette
@@ -350,6 +351,7 @@ class SettingsViewModel(
     }
 
     fun checkForUpdate() {
+        if (!BuildConfig.APP_SELF_UPDATE_ENABLED) return
         if (updateState is UpdateCheckState.Checking || updateState is UpdateCheckState.Downloading) return
         updateState = UpdateCheckState.Checking
         viewModelScope.launch {
@@ -374,6 +376,7 @@ class SettingsViewModel(
     }
 
     fun checkForYtDlpUpdate() {
+        if (!BuildConfig.MEDIA_ENGINE_SELF_UPDATE_ENABLED) return
         if (ytDlpUpdateState is YtDlpUpdateState.Checking) return
         ytDlpUpdateState = YtDlpUpdateState.Checking
         viewModelScope.launch {

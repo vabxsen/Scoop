@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scoop.app.BuildConfig
 import com.scoop.app.R
 import com.scoop.app.ui.common.SettingHubRow
 import com.scoop.app.ui.common.SettingsScreenTitle
@@ -37,16 +38,18 @@ fun SettingsMiscScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinVi
     val snackbarHostState = remember { SnackbarHostState() }
     val ytDlpUpdateState = viewModel.ytDlpUpdateState
 
-    LaunchedEffect(ytDlpUpdateState) {
-        val message =
-            when (val state = ytDlpUpdateState) {
-                is YtDlpUpdateState.Done -> state.message
-                is YtDlpUpdateState.Error -> state.message
-                else -> null
+    if (BuildConfig.MEDIA_ENGINE_SELF_UPDATE_ENABLED) {
+        LaunchedEffect(ytDlpUpdateState) {
+            val message =
+                when (val state = ytDlpUpdateState) {
+                    is YtDlpUpdateState.Done -> state.message
+                    is YtDlpUpdateState.Error -> state.message
+                    else -> null
+                }
+            if (message != null) {
+                snackbarHostState.showSnackbar(message)
+                viewModel.consumeYtDlpUpdateState()
             }
-        if (message != null) {
-            snackbarHostState.showSnackbar(message)
-            viewModel.consumeYtDlpUpdateState()
         }
     }
 
@@ -63,23 +66,25 @@ fun SettingsMiscScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinVi
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         LazyColumn(modifier = Modifier.padding(innerPadding)) {
-            item {
-                SettingHubRow(
-                    title = stringResource(R.string.settings_update_ytdlp),
-                    subtitle =
-                        if (ytDlpUpdateState is YtDlpUpdateState.Checking) {
-                            stringResource(R.string.settings_update_ytdlp_checking)
-                        } else {
-                            stringResource(R.string.settings_update_ytdlp_subtitle)
+            if (BuildConfig.MEDIA_ENGINE_SELF_UPDATE_ENABLED) {
+                item {
+                    SettingHubRow(
+                        title = stringResource(R.string.settings_update_ytdlp),
+                        subtitle =
+                            if (ytDlpUpdateState is YtDlpUpdateState.Checking) {
+                                stringResource(R.string.settings_update_ytdlp_checking)
+                            } else {
+                                stringResource(R.string.settings_update_ytdlp_subtitle)
+                            },
+                        leadingIcon = Icons.Outlined.Update,
+                        onClick = viewModel::checkForYtDlpUpdate,
+                        trailingContent = {
+                            if (ytDlpUpdateState is YtDlpUpdateState.Checking) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            }
                         },
-                    leadingIcon = Icons.Outlined.Update,
-                    onClick = viewModel::checkForYtDlpUpdate,
-                    trailingContent = {
-                        if (ytDlpUpdateState is YtDlpUpdateState.Checking) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        }
-                    },
-                )
+                    )
+                }
             }
             item {
                 SettingHubRow(

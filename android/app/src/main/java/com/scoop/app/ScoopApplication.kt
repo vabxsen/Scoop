@@ -44,7 +44,7 @@ class ScoopApplication : Application(), KoinComponent {
         createNotificationChannel()
 
         mediaEngineReadiness.startInitializing(applicationScope)
-        updateChecker.clearStaleDownload()
+        if (BuildConfig.APP_SELF_UPDATE_ENABLED) updateChecker.clearStaleDownload()
         sweepOldDownloadHistory()
     }
 

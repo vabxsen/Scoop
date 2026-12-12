@@ -58,6 +58,8 @@ android {
 
     buildTypes {
         release {
+            buildConfigField("boolean", "APP_SELF_UPDATE_ENABLED", "true")
+            buildConfigField("boolean", "MEDIA_ENGINE_SELF_UPDATE_ENABLED", "true")
             // R8 minification here has silently broken reflection-based library internals before
             // (see proguard-rules.pro) in a way debug builds never surface, since debug skips
             // minification entirely. Debug installing and working is NOT sufficient signal that a
@@ -81,7 +83,16 @@ android {
                 }
             }
         }
+        create("fdroid") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            signingConfig = null
+            buildConfigField("boolean", "APP_SELF_UPDATE_ENABLED", "false")
+            buildConfigField("boolean", "MEDIA_ENGINE_SELF_UPDATE_ENABLED", "false")
+        }
         debug {
+            buildConfigField("boolean", "APP_SELF_UPDATE_ENABLED", "true")
+            buildConfigField("boolean", "MEDIA_ENGINE_SELF_UPDATE_ENABLED", "true")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

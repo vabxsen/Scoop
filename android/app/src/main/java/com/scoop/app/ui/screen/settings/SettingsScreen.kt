@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scoop.app.BuildConfig
 import com.scoop.app.R
 import com.scoop.app.core.update.UpdateCheckState
 import com.scoop.app.ui.common.SettingHubRow
@@ -86,21 +87,23 @@ fun SettingsHubScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val updateState = viewModel.updateState
 
-    LaunchedEffect(updateState) {
-        when (val state = updateState) {
-            is UpdateCheckState.UpToDate -> {
-                snackbarHostState.showSnackbar(context.getString(R.string.update_up_to_date))
-                viewModel.consumeUpdateState()
+    if (BuildConfig.APP_SELF_UPDATE_ENABLED) {
+        LaunchedEffect(updateState) {
+            when (val state = updateState) {
+                is UpdateCheckState.UpToDate -> {
+                    snackbarHostState.showSnackbar(context.getString(R.string.update_up_to_date))
+                    viewModel.consumeUpdateState()
+                }
+                is UpdateCheckState.Error -> {
+                    snackbarHostState.showSnackbar(state.message)
+                    viewModel.consumeUpdateState()
+                }
+                is UpdateCheckState.ReadyToInstall -> {
+                    FileShareUtils.installApk(context, state.filePath)
+                    viewModel.consumeUpdateState()
+                }
+                else -> Unit
             }
-            is UpdateCheckState.Error -> {
-                snackbarHostState.showSnackbar(state.message)
-                viewModel.consumeUpdateState()
-            }
-            is UpdateCheckState.ReadyToInstall -> {
-                FileShareUtils.installApk(context, state.filePath)
-                viewModel.consumeUpdateState()
-            }
-            else -> Unit
         }
     }
 
@@ -123,7 +126,7 @@ fun SettingsHubScreen(
                 // list's own bounds (rather than just adding contentPadding, which only reserves
                 // trailing scroll space and leaves the last row exactly where it was) keeps the
                 // last row (About) from ending up underneath it.
-                modifier = Modifier.padding(bottom = 96.dp),
+                modifier = Modifier.padding(bottom = if (BuildConfig.APP_SELF_UPDATE_ENABLED) 96.dp else 0.dp),
                 contentPadding = PaddingValues(bottom = Spacing.md),
             ) {
                 item {
@@ -192,59 +195,61 @@ fun SettingsHubScreen(
                 }
             }
 
-            val updatePhase = updateState.phase
-            val downloadProgress = (updateState as? UpdateCheckState.Downloading)?.progress ?: 0f
-            val animatedProgress by animateFloatAsState(targetValue = downloadProgress, label = "update-progress")
+            if (BuildConfig.APP_SELF_UPDATE_ENABLED) {
+                val updatePhase = updateState.phase
+                val downloadProgress = (updateState as? UpdateCheckState.Downloading)?.progress ?: 0f
+                val animatedProgress by animateFloatAsState(targetValue = downloadProgress, label = "update-progress")
 
-            ExtendedFloatingActionButton(
-                onClick = viewModel::checkForUpdate,
-                modifier =
-                    Modifier.align(Alignment.BottomEnd)
-                        .padding(24.dp)
-                        .clip(FloatingActionButtonDefaults.extendedFabShape),
-                elevation =
-                    FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp,
-                    ),
-                icon = {
-                    AnimatedContent(
-                        targetState = updatePhase,
-                        label = "update-icon",
-                        transitionSpec = {
-                            (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.6f)) togetherWith
-                                (fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.6f))
-                        },
-                    ) { phase ->
-                        when (phase) {
-                            UpdatePhase.CHECKING -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                            UpdatePhase.DOWNLOADING ->
-                                CircularProgressIndicator(progress = { animatedProgress }, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                            UpdatePhase.IDLE -> Icon(Icons.Outlined.Update, contentDescription = null)
-                        }
-                    }
-                },
-                text = {
-                    AnimatedContent(
-                        targetState = updatePhase,
-                        label = "update-text",
-                        transitionSpec = {
-                            (fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 3 }) togetherWith
-                                (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 3 })
-                        },
-                    ) { phase ->
-                        val label =
+                ExtendedFloatingActionButton(
+                    onClick = viewModel::checkForUpdate,
+                    modifier =
+                        Modifier.align(Alignment.BottomEnd)
+                            .padding(24.dp)
+                            .clip(FloatingActionButtonDefaults.extendedFabShape),
+                    elevation =
+                        FloatingActionButtonDefaults.elevation(
+                            defaultElevation = 0.dp,
+                            pressedElevation = 0.dp,
+                            focusedElevation = 0.dp,
+                            hoveredElevation = 0.dp,
+                        ),
+                    icon = {
+                        AnimatedContent(
+                            targetState = updatePhase,
+                            label = "update-icon",
+                            transitionSpec = {
+                                (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.6f)) togetherWith
+                                    (fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.6f))
+                            },
+                        ) { phase ->
                             when (phase) {
-                                UpdatePhase.CHECKING -> stringResource(R.string.update_checking)
-                                UpdatePhase.DOWNLOADING -> stringResource(R.string.update_downloading)
-                                UpdatePhase.IDLE -> stringResource(R.string.action_check_for_update)
+                                UpdatePhase.CHECKING -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                UpdatePhase.DOWNLOADING ->
+                                    CircularProgressIndicator(progress = { animatedProgress }, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                UpdatePhase.IDLE -> Icon(Icons.Outlined.Update, contentDescription = null)
                             }
-                        Text(label)
-                    }
-                },
-            )
+                        }
+                    },
+                    text = {
+                        AnimatedContent(
+                            targetState = updatePhase,
+                            label = "update-text",
+                            transitionSpec = {
+                                (fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 3 }) togetherWith
+                                    (fadeOut(tween(150)) + slideOutVertically(tween(150)) { -it / 3 })
+                            },
+                        ) { phase ->
+                            val label =
+                                when (phase) {
+                                    UpdatePhase.CHECKING -> stringResource(R.string.update_checking)
+                                    UpdatePhase.DOWNLOADING -> stringResource(R.string.update_downloading)
+                                    UpdatePhase.IDLE -> stringResource(R.string.action_check_for_update)
+                                }
+                            Text(label)
+                        }
+                    },
+                )
+            }
         }
     }
 }
