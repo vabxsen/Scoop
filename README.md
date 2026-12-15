@@ -7,27 +7,49 @@
 
   # Scoop
 
-  **A free, local-first image, video & audio downloader for Android.**
+  **Video, audio and images from one share button, saved straight to your Android phone.**
 
-  No Scoop account. No backend. No ads. Just paste a link and download.
+  Powered by yt-dlp and gallery-dl running on your device. No account, no server, no ads, no analytics.
 
   [![Latest release](https://img.shields.io/github/v/release/vabxsen/Scoop?label=release)](../../releases/latest)
+  [![Downloads](https://img.shields.io/github/downloads/vabxsen/Scoop/total?label=downloads)](../../releases)
+  [![Stars](https://img.shields.io/github/stars/vabxsen/Scoop?style=flat)](../../stargazers)
   [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-  ![Platform](https://img.shields.io/badge/platform-Android-3DDC84)
-  ![Min SDK](https://img.shields.io/badge/minSdk-24-informational)
+  ![Platform](https://img.shields.io/badge/platform-Android%207%2B-3DDC84)
 
-  [Website](https://vabxsen.github.io/Scoop/) · [Download the latest release](../../releases/latest) · [Report a bug](../../issues/new?template=bug_report.yml) · [Request a feature](../../issues/new?template=feature_request.yml)
+  [**Download the APK**](../../releases/latest) · [Add to Obtainium](#install) · [Website](https://vabxsen.github.io/Scoop/) · [Report a bug](../../issues/new?template=bug_report.yml)
+
+  <br />
+
+  <img src="docs/scoop-demo.gif" width="280" alt="Scoop analysing a shared link and downloading it" />
 </div>
 
 ---
 
-##  Screenshots
+## 💡 Why Scoop?
+
+- **One app for every kind of media.** Scoop pairs [yt-dlp](https://github.com/yt-dlp/yt-dlp) for
+  video and audio with [gallery-dl](https://github.com/mikf/gallery-dl) for images, so a video link,
+  a photo gallery and a public post all go through the same share button and the same queue.
+- **Nothing leaves your phone.** Extraction and downloading run on-device. There is no Scoop
+  server, no account and no tracking. See [`PRIVACY.md`](PRIVACY.md).
+- **Original quality.** Images keep their original bytes and format; video keeps an audio track at
+  whatever quality cap you choose.
+- **Built for daily use.** Share-to-download, playlists with per-item picking, a background queue,
+  Wi-Fi-only mode, battery pause and Material You theming.
+
+## 📸 Screenshots
 
 <div align="center">
-<div>
-<img src="docs/screenshots/home.jpg" width="30%" />
-<img src="docs/screenshots/configure-download.jpg" width="30%" />
-<img src="docs/screenshots/downloads.jpg" width="30%" />
+<img src="docs/screenshots/home.jpg" width="23%" alt="Home screen" />
+<img src="docs/screenshots/configure-download.jpg" width="23%" alt="Configure a download" />
+<img src="docs/screenshots/image-download.png" width="23%" alt="Pick images from a gallery" />
+<img src="docs/screenshots/downloads.jpg" width="23%" alt="Download history" />
+</div>
+
+<details>
+<summary>More screenshots (settings, storage, appearance)</summary>
+<div align="center">
 <img src="docs/screenshots/appearance.jpg" width="30%" />
 <img src="docs/screenshots/video-audio-settings.jpg" width="30%" />
 <img src="docs/screenshots/download-settings.jpg" width="30%" />
@@ -35,14 +57,7 @@
 <img src="docs/screenshots/permissions.jpg" width="30%" />
 <img src="docs/screenshots/settings.jpg" width="30%" />
 </div>
-</div>
-
-## 💡 What is Scoop?
-
-Scoop resolves a pasted or shared video link, lets you configure exactly how you want it saved,
-and downloads it straight to your device through a bundled [yt-dlp](https://github.com/yt-dlp/yt-dlp)
-runtime — no server in the middle, no Scoop account, nothing leaving your phone beyond the request
-needed to fetch the media itself.
+</details>
 
 ## 📖 Features
 
@@ -127,12 +142,23 @@ needed to fetch the media itself.
 6. **Find your file** in the Downloads tab, or on Android 10+ in your device's Movies/Scoop or Music/Scoop
    folder (or wherever you configured Scoop to save to).
 
+<a id="install"></a>
+
 ## ⬇️ Installation
 
-Grab the latest signed APK from the [Releases page](../../releases/latest), open it, and allow
-"install unknown apps" for your browser or file manager when prompted. Choose
+**Direct APK:** grab the latest signed APK from the [Releases page](../../releases/latest), open it,
+and allow "install unknown apps" for your browser or file manager when prompted. Choose
 `Scoop-arm64-v8a.apk` for most modern phones or `Scoop-armeabi-v7a.apk` for 32-bit ARM devices;
 the legacy `Scoop.apk` download is also ARM64.
+
+**Obtainium (automatic updates):** in [Obtainium](https://github.com/ImranR98/Obtainium), tap
+**Add app** and paste `https://github.com/vabxsen/Scoop`. Obtainium then installs new releases
+straight from this repository.
+
+**F-Droid:** a listing is in progress; see the [F-Droid audit](docs/F-DROID-AUDIT.md).
+
+> Download only media you have the right to save. Website support depends on yt-dlp and
+> gallery-dl and can change when sites change.
 
 ## 🛠️ Building from source
 
@@ -200,12 +226,14 @@ Scoop's UX and architecture were designed with [**Seal**](https://github.com/Jun
 native, on-device yt-dlp downloader should look and behave. No Seal source code, assets, or
 branding are used anywhere in this project — Scoop is an independent implementation under its own
 name, icon, and package id — but the debt to Seal's design is real, and it's credited here with
-thanks. If you're looking for a mature, feature-rich app in this space today, go check out Seal.
+thanks. Seal remains a great video-focused option and is well worth a look.
 
 ---
 
 <div align="center">
 
 ⭐ If Scoop is useful to you, consider starring the repository — it helps others discover the project.
+
+[![Star history](https://api.star-history.com/svg?repos=vabxsen/Scoop&type=Date)](https://star-history.com/#vabxsen/Scoop&Date)
 
 </div>
