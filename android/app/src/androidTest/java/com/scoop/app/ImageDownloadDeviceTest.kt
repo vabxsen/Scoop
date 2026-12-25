@@ -42,7 +42,7 @@ class ImageDownloadDeviceTest {
     private val gallery get() = GlobalContext.get().get<GalleryImageExtractor>()
 
     @Test fun bundledGalleryRuntimeStartsOnAndroid() = runBlocking {
-        assertTrue(gallery.version().contains("1.32.11"))
+        assertTrue(gallery.version().contains("1.32.23"))
     }
 
     @Test fun extensionlessRedirectedImageDownloadsOriginalBytesToGallery() = runBlocking {

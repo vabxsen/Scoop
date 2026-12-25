@@ -23,6 +23,7 @@ class MediaEngineReadiness(private val context: Context) {
             try {
                 BundledYtDlp.install(context)
                 YoutubeDL.init(context)
+                BundledCertificates.install(context)
                 FFmpeg.init(context)
                 ready.complete(Unit)
             } catch (t: Throwable) {

@@ -1,15 +1,19 @@
 # Bundled yt-dlp
 
 `android/app/src/main/res/raw/ytdlp` is the official platform-independent zipapp from:
-https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp
+https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp
 
-SHA-256: `1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6`
+SHA-256: `64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf`
 
-Verified against the release's SHA2-256SUMS. Includes yt-dlp-ejs 0.8.0.
+Verified against the release's SHA2-256SUMS. Includes yt-dlp-ejs 0.9.0.
 This resource overrides the older copy in youtubedl-android 0.18.1; that
 dependency supplies Python, QuickJS and the Android process wrapper.
 `BundledYtDlp` atomically refreshes installed copies on app upgrade and verifies
 the packaged checksum. No runtime network updates or remote JS components are enabled.
+
+`BundledCertificates` also replaces the dependency's CA list with the certifi copy in
+`assets/gallery/runtime.zip` at startup. Update certifi in `scripts/gallery-packages.json`
+and rerun `scripts/bundle_gallery.py` to refresh the CAs for both engines.
 
 When updating, change the resource and the version/hash in `BundledYtDlp`
 together, and test both a fresh installation and an upgrade. Preserve upstream

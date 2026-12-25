@@ -29,7 +29,7 @@ should wait until the blockers below have been addressed and the resulting build
 | MMKV | 1.3.12 | BSD-3-Clause | Compatible, but includes native code |
 | youtubedl-android library | 0.17.3 | GPL-3.0 | License-compatible; bundled binaries need source-build handling |
 | youtubedl-android FFmpeg | 0.17.3 | GPL/LGPL stack | License-compatible; prebuilt AAR is a blocker |
-| gallery-dl | 1.32.11 | GPL-2.0-only | Runs as a separate process; source and notices are bundled |
+| gallery-dl | 1.32.23 | GPL-2.0-only | Runs as a separate process; source and notices are bundled |
 | Requests and gallery Python dependencies | See `android/scripts/gallery-packages.json` | Apache/MIT/BSD/MPL | Compatible; vendored archive needs reproducible source handling |
 | desugar_jdk_libs | 2.1.5 | GPL-2.0 with Classpath Exception | Compatible |
 

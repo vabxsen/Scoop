@@ -504,6 +504,8 @@ class DownloadManagerImpl(
                         addOption("--no-playlist")
                         addOption("-o", File(tempDir, "%(title)s.%(ext)s").absolutePath)
                         addOption("--print", "after_move:filepath")
+                        // --print implies --quiet, which hides the progress lines the callback below needs.
+                        addOption("--progress")
                         val speedLimit =
                             DownloadSpeedLimit.entries.firstOrNull { it.name == PreferenceUtil.getString(PrefKeys.DOWNLOAD_SPEED_LIMIT, DownloadSpeedLimit.UNLIMITED.name) }
                                 ?.ytDlpValue

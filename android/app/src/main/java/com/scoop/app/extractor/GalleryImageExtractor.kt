@@ -109,7 +109,7 @@ class GalleryImageExtractor(private val context: Context, private val readiness:
 
     @Synchronized
     private fun prepareRuntime(): File {
-        val directory = File(context.noBackupFilesDir, "gallery-dl-1.32.11-v3")
+        val directory = File(context.noBackupFilesDir, "gallery-dl-1.32.23-v1")
         // Each runtime revision unpacks to a new folder; drop superseded ones (several MB each),
         // including those left by installs that upgraded before this cleanup existed.
         context.noBackupFilesDir
@@ -130,7 +130,7 @@ class GalleryImageExtractor(private val context: Context, private val readiness:
                     zip.closeEntry()
                 }
             }
-            marker.writeText("1.32.11")
+            marker.writeText("1.32.23")
         }
         // Refresh app-owned bridge code after upgrades even when the third-party runtime exists.
         context.assets.open("gallery/extract.py").use { source -> File(directory, "extract.py").outputStream().use { source.copyTo(it) } }

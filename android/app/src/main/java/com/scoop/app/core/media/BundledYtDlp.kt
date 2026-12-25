@@ -9,8 +9,8 @@ import java.security.MessageDigest
 
 /** Installs only the APK's pinned runtime. No executable downloads or self-updates. */
 internal object BundledYtDlp {
-    const val VERSION = "2026.08.19"
-    const val SHA256 = "1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6"
+    const val VERSION = "2026.12.12"
+    const val SHA256 = "64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf"
 
     @Synchronized
     fun install(context: Context) {
