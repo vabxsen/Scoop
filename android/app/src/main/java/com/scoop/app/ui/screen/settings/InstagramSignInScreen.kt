@@ -2,6 +2,7 @@ package com.scoop.app.ui.screen.settings
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -109,6 +110,12 @@ fun InstagramSignInScreen(onBack: () -> Unit, onDone: () -> Unit) {
                     factory = {
                         WebView(context).apply {
                             browser = this
+                            // Without explicit params WebView is treated as wrap_content and reports a
+                            // zero-height viewport (100vh = 0), which collapses Instagram's page to blank.
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            )
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
                             settings.allowFileAccess = false
